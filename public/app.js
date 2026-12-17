@@ -971,26 +971,14 @@ function renderProducts() {
     if (activeCategory !== 'all' && p.category !== activeCategory) return false;
     if (p.price < minP || p.price > maxP) return false;
     if (stockOnly && !p.inStock) return false;
-
+  
     if (selectedVoltages.length && !selectedVoltages.includes(getProductVoltage(p))) return false;
     if (selectedChemistries.length && !selectedChemistries.includes(getProductChemistry(p))) return false;
     if (selectedPhases.length && !selectedPhases.includes(getProductPhase(p))) return false;
     if (selectedBrands.length && !selectedBrands.includes(getProductBrand(p))) return false;
-
+  
     if (query) {
       const hay = `${p.title} ${p.description} ${p.sku} ${p.category} ${getProductBrand(p)}`.toLowerCase();
-      if (!hay.includes(query)) return false;
-    }
-    return true;
-  });
-
-  const filtered = allProducts.filter((p) => {
-    if (activeCategory !== 'all' && p.category !== activeCategory) return false;
-    if (p.price < minP || p.price > maxP) return false;
-    if (stockOnly && !p.inStock) return false;
-    if (query) {
-      const hay =
-        `${p.title} ${p.description} ${p.sku} ${p.category}`.toLowerCase();
       if (!hay.includes(query)) return false;
     }
     return true;
