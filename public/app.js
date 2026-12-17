@@ -51,6 +51,15 @@ const I18N = {
       '💳 Instant online payment by Visa / Mastercard, Apple Pay, Google Pay',
     off_li2: '🏦 Bank transfer to our official FOP IBAN account',
     off_li3: '📦 Cash on delivery via Nova Poshta with inspection',
+    filters_title: 'Filters',
+    filters_reset: 'Reset',
+    filter_price: 'PRICE, ₴',
+    min_price_short: 'Min',
+    max_price_short: 'Max',
+    filter_voltage: 'SYSTEM VOLTAGE',
+    filter_chemistry: 'BATTERY CHEMISTRY',
+    filter_phase: 'PHASE COUNT',
+    filter_brand: 'BRAND',
     fop_title: 'Official FOP Details',
     fop_recipient: 'Recipient',
     fop_edrpou: 'Tax ID / EDRPOU',
@@ -147,6 +156,15 @@ const I18N = {
       '💳 Миттєва онлайн-оплата карткою Visa / Mastercard, Apple Pay, Google Pay',
     off_li2: '🏦 Безготівковий переказ на офіційний рахунок IBAN ФОП',
     off_li3: '📦 Відправка Новою Поштою з перевіркою при отриманні',
+    filters_title: 'Фільтри',
+    filters_reset: 'Скинути',
+    filter_price: 'ЦІНА, ₴',
+    min_price_short: 'Від',
+    max_price_short: 'До',
+    filter_voltage: 'НАПРУГА СИСТЕМИ',
+    filter_chemistry: 'ТИП ХІМІЇ АКБ',
+    filter_phase: 'КІЛЬКІСТЬ ФАЗ',
+    filter_brand: 'БРЕНД',
     fop_title: 'Офіційні реквізити ФОП',
     fop_recipient: 'Отримувач',
     fop_edrpou: 'ІПН / ЄДРПОУ',
@@ -243,6 +261,15 @@ const I18N = {
       '💳 Мгновенная онлайн-оплата картой Visa / Mastercard, Apple Pay, Google Pay',
     off_li2: '🏦 Безналичный перевод на официальный счёт IBAN ФОП',
     off_li3: '📦 Отправка Новой Почтой с проверкой при получении',
+    filters_title: 'Фильтры',
+    filters_reset: 'Сбросить',
+    filter_price: 'ЦЕНА, ₴',
+    min_price_short: 'От',
+    max_price_short: 'До',
+    filter_voltage: 'НАПРЯЖЕНИЕ СИСТЕМЫ',
+    filter_chemistry: 'ТИП ХИМИИ АКБ',
+    filter_phase: 'КОЛИЧЕСТВО ФАЗ',
+    filter_brand: 'БРЕНД',
     fop_title: 'Официальные реквизиты ФОП',
     fop_recipient: 'Получатель',
     fop_edrpou: 'ИНН / ЕГРПОУ',
@@ -780,6 +807,153 @@ function getCategoryIcon(cat) {
   return '⚡';
 }
 
+let selectedVoltages = [];
+let selectedChemistries = [];
+let selectedPhases = [];
+let selectedBrands = [];
+
+function extractProductAttr(product, keys, fallbackRegex) {
+  const specs = product.specs || {};
+  for (const [k, v] of Object.entries(specs)) {
+    const kl = k.toLowerCase();
+    if (keys.some(item => kl.includes(item)) && String(v).trim()) {
+      return String(v).trim();
+    }
+  }
+  if (fallbackRegex) {
+    const hay = `${product.title} ${product.description || ''}`;
+    const m = hay.match(fallbackRegex);
+    if (m) return m[0].trim();
+  }
+  return '';
+}
+
+function getProductVoltage(p) {
+  const raw = extractProductAttr(
+    p,
+    ['voltage', 'напряж', 'напруг', 'вольт', 'вольтаж'],
+    /\b(12|24|48)\s*(?:v|в)\b/i
+  );
+  const numMatch = raw.match(/\b(12|24|48)\b/);
+  return numMatch ? `${numMatch[1]}V` : raw;
+}
+
+function getProductChemistry(p) {
+  return extractProductAttr(
+    p,
+    ['chemistry', 'химия', 'хімія', 'тип акб', 'аккумулятор'],
+    /\b(LiFePO4|LFP|AGM|GEL|Li-ion)\b/i
+  );
+}
+
+function getProductPhase(p) {
+  const raw = extractProductAttr(
+    p,
+    ['phase', 'фаз', 'фазност'],
+    /\b(1|3)\s*(?:фаз|phase)/i
+  );
+  if (!raw) return '';
+  if (raw.includes('3')) return currentLang === 'en' ? '3 phase' : (currentLang === 'ru' ? '3 фазы' : '3 фази');
+  if (raw.includes('1')) return currentLang === 'en' ? '1 phase' : (currentLang === 'ru' ? '1 фаза' : '1 фаза');
+  return raw;
+}
+
+function getProductBrand(p) {
+  return extractProductAttr(p, ['brand', 'бренд', 'виробник', 'производитель'], null);
+}
+
+function renderSidebarFilters() {
+  // Напряжение (чипсы)
+  const voltages = [...new Set(allProducts.map(getProductVoltage).filter(Boolean))];
+  const vBlock = document.getElementById('voltageFilterBlock');
+  const vChips = document.getElementById('voltageChips');
+  if (vBlock && vChips) {
+    vBlock.style.display = voltages.length ? '' : 'none';
+    vChips.innerHTML = voltages.map(val => {
+      const active = selectedVoltages.includes(val) ? 'active' : '';
+      return `<button type="button" class="filter-chip ${active}" data-val="${val}">${val}</button>`;
+    }).join('');
+    vChips.querySelectorAll('.filter-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.val;
+        selectedVoltages = selectedVoltages.includes(val)
+          ? selectedVoltages.filter(x => x !== val)
+          : [...selectedVoltages, val];
+        renderSidebarFilters();
+        renderProducts();
+      });
+    });
+  }
+
+  // Тип химии АКБ (чекбоксы)
+  const chemistries = [...new Set(allProducts.map(getProductChemistry).filter(Boolean))];
+  const cBlock = document.getElementById('chemistryFilterBlock');
+  const cChecks = document.getElementById('chemistryChecks');
+  if (cBlock && cChecks) {
+    cBlock.style.display = chemistries.length ? '' : 'none';
+    cChecks.innerHTML = chemistries.map(val => {
+      const checked = selectedChemistries.includes(val) ? 'checked' : '';
+      return `
+        <label class="filter-check-item">
+          <input type="checkbox" value="${val}" ${checked} />
+          <span>${val}</span>
+        </label>
+      `;
+    }).join('');
+    cChecks.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        selectedChemistries = [...cChecks.querySelectorAll('input:checked')].map(i => i.value);
+        renderProducts();
+      });
+    });
+  }
+
+  // Количество фаз (чипсы)
+  const phases = [...new Set(allProducts.map(getProductPhase).filter(Boolean))];
+  const pBlock = document.getElementById('phaseFilterBlock');
+  const pChips = document.getElementById('phaseChips');
+  if (pBlock && pChips) {
+    pBlock.style.display = phases.length ? '' : 'none';
+    pChips.innerHTML = phases.map(val => {
+      const active = selectedPhases.includes(val) ? 'active' : '';
+      return `<button type="button" class="filter-chip ${active}" data-val="${val}">${val}</button>`;
+    }).join('');
+    pChips.querySelectorAll('.filter-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.val;
+        selectedPhases = selectedPhases.includes(val)
+          ? selectedPhases.filter(x => x !== val)
+          : [...selectedPhases, val];
+        renderSidebarFilters();
+        renderProducts();
+      });
+    });
+  }
+
+  // Бренд (чекбоксы)
+  const brands = [...new Set(allProducts.map(getProductBrand).filter(Boolean))];
+  const bBlock = document.getElementById('brandFilterBlock');
+  const bChecks = document.getElementById('brandChecks');
+  if (bBlock && bChecks) {
+    bBlock.style.display = brands.length ? '' : 'none';
+    bChecks.innerHTML = brands.map(val => {
+      const checked = selectedBrands.includes(val) ? 'checked' : '';
+      return `
+        <label class="filter-check-item">
+          <input type="checkbox" value="${val}" ${checked} />
+          <span>${val}</span>
+        </label>
+      `;
+    }).join('');
+    bChecks.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        selectedBrands = [...bChecks.querySelectorAll('input:checked')].map(i => i.value);
+        renderProducts();
+      });
+    });
+  }
+}
+
 // Фильтрация и рендер карточек
 // Фильтрация и рендер карточек
 function renderProducts() {
@@ -792,6 +966,23 @@ function renderProducts() {
   const maxP =
     parseFloat(document.getElementById('maxPrice').value) || Infinity;
   const stockOnly = document.getElementById('inStockOnly').checked;
+
+  const filtered = allProducts.filter(p => {
+    if (activeCategory !== 'all' && p.category !== activeCategory) return false;
+    if (p.price < minP || p.price > maxP) return false;
+    if (stockOnly && !p.inStock) return false;
+
+    if (selectedVoltages.length && !selectedVoltages.includes(getProductVoltage(p))) return false;
+    if (selectedChemistries.length && !selectedChemistries.includes(getProductChemistry(p))) return false;
+    if (selectedPhases.length && !selectedPhases.includes(getProductPhase(p))) return false;
+    if (selectedBrands.length && !selectedBrands.includes(getProductBrand(p))) return false;
+
+    if (query) {
+      const hay = `${p.title} ${p.description} ${p.sku} ${p.category} ${getProductBrand(p)}`.toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  });
 
   const filtered = allProducts.filter((p) => {
     if (activeCategory !== 'all' && p.category !== activeCategory) return false;
@@ -1192,6 +1383,21 @@ document.querySelectorAll('.quick-cat').forEach((btn) => {
 
 ['searchInput', 'minPrice', 'maxPrice', 'inStockOnly'].forEach((id) => {
   document.getElementById(id).addEventListener('input', renderProducts);
+});
+
+document.getElementById('resetFiltersBtn')?.addEventListener('click', () => {
+  activeCategory = 'all';
+  selectedVoltages = [];
+  selectedChemistries = [];
+  selectedPhases = [];
+  selectedBrands = [];
+  document.getElementById('searchInput').value = '';
+  document.getElementById('minPrice').value = '';
+  document.getElementById('maxPrice').value = '';
+  document.getElementById('inStockOnly').checked = false;
+  renderCategoryTabs();
+  renderSidebarFilters();
+  renderProducts();
 });
 
 document

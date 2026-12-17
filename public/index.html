@@ -140,48 +140,74 @@
         </div>
 
         <!-- Панель фильтров -->
-        <div class="filters-bar">
-          <div class="category-tabs" id="categoryTabs">
-            <button class="tab active" data-category="all" data-i18n="tab_all">
-              Усі товари
-            </button>
-            <button
-              class="tab"
-              data-category="Аккумуляторы"
-              data-i18n="tab_acc"
-            >
-              Акумулятори
-            </button>
-            <button class="tab" data-category="Инверторы" data-i18n="tab_inv">
-              Інвертори
+        <!-- Вкладки категорий + поиск -->
+      <div class="catalog-top-bar">
+        <div class="category-tabs" id="categoryTabs">
+          <button class="tab active" data-category="all" data-i18n="tab_all">Усі товари</button>
+        </div>
+
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input-wide"
+          data-i18n-placeholder="search_ph"
+          placeholder="🔍 Пошук (наприклад: 12V, 100Ah, Deye, 5кВт)..."
+        />
+      </div>
+
+      <!-- Сайдбар фильтров слева + сетка товаров справа -->
+      <div class="catalog-layout">
+        <aside class="filter-sidebar" id="filterSidebar">
+          <div class="filter-sidebar-head">
+            <div class="filter-sidebar-title">
+              <span>🎛️</span>
+              <strong data-i18n="filters_title">Фільтри</strong>
+            </div>
+            <button type="button" id="resetFiltersBtn" class="filter-reset-btn" data-i18n="filters_reset">
+              Скинути
             </button>
           </div>
 
-          <div class="filter-controls">
-            <input
-              type="text"
-              id="searchInput"
-              data-i18n-placeholder="search_ph"
-              placeholder="🔍 Пошук (наприклад: 12V, 100Ah, Deye, 5кВт)..."
-            />
-            <input
-              type="number"
-              id="minPrice"
-              data-i18n-placeholder="min_price_ph"
-              placeholder="Ціна від, грн"
-            />
-            <input
-              type="number"
-              id="maxPrice"
-              data-i18n-placeholder="max_price_ph"
-              placeholder="Ціна до, грн"
-            />
-            <label class="checkbox-label">
-              <input type="checkbox" id="inStockOnly" />
+          <div class="filter-block">
+            <label class="sidebar-toggle-row">
               <span data-i18n="in_stock_only">Тільки в наявності</span>
+              <input type="checkbox" id="inStockOnly" />
             </label>
           </div>
+
+          <div class="filter-block">
+            <div class="filter-label" data-i18n="filter_price">ЦІНА, ₴</div>
+            <div class="price-range-row">
+              <input type="number" id="minPrice" class="price-box-input" data-i18n-placeholder="min_price_short" placeholder="Від" />
+              <input type="number" id="maxPrice" class="price-box-input" data-i18n-placeholder="max_price_short" placeholder="До" />
+            </div>
+          </div>
+
+          <div class="filter-block" id="voltageFilterBlock">
+            <div class="filter-label" data-i18n="filter_voltage">НАПРУГА СИСТЕМИ</div>
+            <div class="filter-chips" id="voltageChips"></div>
+          </div>
+
+          <div class="filter-block" id="chemistryFilterBlock">
+            <div class="filter-label" data-i18n="filter_chemistry">ТИП ХІМІЇ АКБ</div>
+            <div class="filter-checks" id="chemistryChecks"></div>
+          </div>
+
+          <div class="filter-block" id="phaseFilterBlock">
+            <div class="filter-label" data-i18n="filter_phase">КІЛЬКІСТЬ ФАЗ</div>
+            <div class="filter-chips" id="phaseChips"></div>
+          </div>
+
+          <div class="filter-block" id="brandFilterBlock">
+            <div class="filter-label" data-i18n="filter_brand">БРЕНД</div>
+            <div class="filter-checks" id="brandChecks"></div>
+          </div>
+        </aside>
+
+        <div id="productsGrid" class="products-grid">
+          <div class="loader">Завантаження актуального прайс-листа...</div>
         </div>
+      </div>
 
         <!-- Сетка товаров -->
         <div id="productsGrid" class="products-grid">
