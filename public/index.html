@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      OnMaxon Energy — Акумулятори LiFePO4, Інвертори, Сонячні панелі
+    </title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Шапка -->
+    <header class="header">
+      <div class="container header-inner">
+        <a href="#" class="logo">
+          <span class="logo-bolt">⚡</span>
+          <span>On<b>Maxon</b> <small>ENERGY</small></span>
+        </a>
+
+        <nav class="nav">
+          <a href="#catalog" data-i18n="nav_catalog">Каталог</a>
+          <a href="#blog" data-i18n="nav_blog">Блог та поради</a>
+          <a href="#official" data-i18n="nav_official">Офіційний ФОП</a>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            id="langToggle"
+            class="lang-btn"
+            title="Change language (UA / RU / EN)"
+          >
+            UA
+          </button>
+          <button
+            id="themeToggle"
+            class="icon-btn"
+            title="Змінити тему"
+            aria-label="Змінити тему"
+          >
+            ☀️
+          </button>
+          <button id="cartBtn" class="cart-btn">
+            🛒 <span data-i18n="cart_btn">Кошик</span>
+            <span id="cartCount" class="badge">0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Первый экран -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-text">
+          <span class="pill" data-i18n="hero_pill"
+            >🇺🇦 Офіційний продаж від ФОП • Гарантія • Доставка по Україні</span
+          >
+          <h1 data-i18n="hero_title">
+            Автономне енергопостачання для дому та бізнесу
+          </h1>
+          <p data-i18n="hero_desc">
+            Сертифіковані акумулятори <b>LiFePO4</b>, гібридні інвертори та
+            сонячні панелі. Актуальна наявність і ціни напряму зі складу,
+            онлайн-оплата карткою або за IBAN.
+          </p>
+          <div class="hero-cta">
+            <a
+              href="#catalog"
+              class="btn btn-primary"
+              data-i18n="hero_cta_catalog"
+              >Перейти до каталогу</a
+            >
+            <a href="#blog" class="btn btn-outline" data-i18n="hero_cta_blog"
+              >Як підібрати систему?</a
+            >
+          </div>
+          <div class="hero-stats">
+            <div>
+              <strong>6000+</strong
+              ><span data-i18n="stat_cycles">циклів LiFePO4</span>
+            </div>
+            <div>
+              <strong>100%</strong
+              ><span data-i18n="stat_official">офіційно (ФОП)</span>
+            </div>
+            <div>
+              <strong data-i18n="stat_days">1–2 дні</strong
+              ><span data-i18n="stat_delivery">відправка по Україні</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <div class="hero-card-badge" data-i18n="hero_card_badge">
+            Онлайн-склад
+          </div>
+          <h3 data-i18n="hero_card_title">Швидкий підбір обладнання</h3>
+          <p data-i18n="hero_card_desc">
+            Оберіть категорію або скористайтеся фільтрами в каталозі нижче:
+          </p>
+          <div class="quick-cats">
+            <button
+              class="quick-cat"
+              data-cat="Аккумуляторы"
+              data-i18n="qcat_acc"
+            >
+              🔋 Акумулятори LiFePO4
+            </button>
+            <button class="quick-cat" data-cat="Инверторы" data-i18n="qcat_inv">
+              🔌 Гібридні інвертори
+            </button>
+            <button
+              class="quick-cat"
+              data-cat="Солнечные панели"
+              data-i18n="qcat_sol"
+            >
+              ☀️ Сонячні панелі
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Каталог с фильтрами -->
+    <section id="catalog" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 data-i18n="catalog_title">Каталог обладнання</h2>
+            <p class="muted" data-i18n="catalog_sub">
+              Синхронізація залишків та цін у реальному часі
+            </p>
+          </div>
+          <button
+            id="refreshCatalogBtn"
+            class="btn btn-outline btn-sm"
+            data-i18n="refresh_btn"
+          >
+            🔄 Оновити прайс
+          </button>
+        </div>
+
+        <!-- Панель фильтров -->
+        <div class="filters-bar">
+          <div class="category-tabs" id="categoryTabs">
+            <button class="tab active" data-category="all" data-i18n="tab_all">
+              Усі товари
+            </button>
+            <button
+              class="tab"
+              data-category="Аккумуляторы"
+              data-i18n="tab_acc"
+            >
+              Акумулятори
+            </button>
+            <button class="tab" data-category="Инверторы" data-i18n="tab_inv">
+              Інвертори
+            </button>
+          </div>
+
+          <div class="filter-controls">
+            <input
+              type="text"
+              id="searchInput"
+              data-i18n-placeholder="search_ph"
+              placeholder="🔍 Пошук (наприклад: 12V, 100Ah, Deye, 5кВт)..."
+            />
+            <input
+              type="number"
+              id="minPrice"
+              data-i18n-placeholder="min_price_ph"
+              placeholder="Ціна від, грн"
+            />
+            <input
+              type="number"
+              id="maxPrice"
+              data-i18n-placeholder="max_price_ph"
+              placeholder="Ціна до, грн"
+            />
+            <label class="checkbox-label">
+              <input type="checkbox" id="inStockOnly" />
+              <span data-i18n="in_stock_only">Тільки в наявності</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Сетка товаров -->
+        <div id="productsGrid" class="products-grid">
+          <div class="loader">Завантаження актуального прайс-листа...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Блог с полезными советами -->
+    <section id="blog" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 data-i18n="blog_title">Блог та корисні поради</h2>
+            <p class="muted" data-i18n="blog_sub">
+              Практичні керівництва від інженерів з автономного живлення
+            </p>
+          </div>
+        </div>
+
+        <div id="blogGrid" class="blog-grid"></div>
+      </div>
+    </section>
+
+    <!-- Официальный блок ФОП и оплата -->
+    <section id="official" class="section">
+      <div class="container official-box">
+        <div>
+          <h2 data-i18n="off_title">Офіційна робота та прозора оплата</h2>
+          <p class="muted" data-i18n="off_desc">
+            Ми працюємо офіційно як зареєстрований підприємець (ФОП). Кожен
+            покупець отримує чек / видаткову накладну та офіційну гарантію на
+            обладнання.
+          </p>
+          <ul class="check-list">
+            <li data-i18n="off_li1">
+              💳 Миттєва онлайн-оплата карткою Visa / Mastercard, Apple Pay,
+              Google Pay
+            </li>
+            <li data-i18n="off_li2">
+              🏦 Безготівковий переказ на офіційний рахунок IBAN ФОП
+            </li>
+            <li data-i18n="off_li3">
+              📦 Відправка Новою Поштою з перевіркою при отриманні
+            </li>
+          </ul>
+        </div>
+        <div class="fop-card" id="fopCard">
+          <h4>Реквізити продавця</h4>
+          <p>Завантаження...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Футер -->
+    <!-- Соцсети и мессенджеры -->
+    <section id="socials" class="section section-alt socials-section">
+      <div class="container socials-box">
+        <div>
+          <h2 data-i18n="soc_title">
+            Ми на зв'язку у соцмережах та месенджерах
+          </h2>
+          <p class="muted" data-i18n="soc_desc">
+            Швидкі консультації, новинки постачань та корисні матеріали щодня
+          </p>
+        </div>
+
+        <div class="socials-links">
+          <a
+            href="https://t.me/on_maxon"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="soc-btn soc-tg"
+          >
+            <span>✈️</span>
+            <span>Telegram</span>
+          </a>
+          <a
+            href="https://instagram.com/your_profile"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="soc-btn soc-ig"
+          >
+            <span>📷</span>
+            <span>Instagram</span>
+          </a>
+          <a
+            href="viber://chat?number=%2B380990000000"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="soc-btn soc-vb"
+          >
+            <span>💬</span>
+            <span>Viber</span>
+          </a>
+          <a
+            href="https://facebook.com/your_page"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="soc-btn soc-fb"
+          >
+            <span>👍</span>
+            <span>Facebook</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div>
+          <strong>⚡ OnMaxon ENERGY</strong>
+          <p class="muted" data-i18n="footer_sub">
+            Системи резервного та сонячного електроживлення
+          </p>
+        </div>
+        <div class="muted" id="footerFop"></div>
+      </div>
+    </footer>
+
+    <!-- Модальное окно товара -->
+    <div id="productModal" class="modal hidden">
+      <div class="modal-backdrop" data-close="productModal"></div>
+      <div class="modal-content">
+        <button class="modal-close" data-close="productModal">✕</button>
+        <div id="productModalBody"></div>
+      </div>
+    </div>
+
+    <!-- Модальное окно статьи блога -->
+    <div id="blogModal" class="modal hidden">
+      <div class="modal-backdrop" data-close="blogModal"></div>
+      <div class="modal-content">
+        <button class="modal-close" data-close="blogModal">✕</button>
+        <div id="blogModalBody"></div>
+      </div>
+    </div>
+
+    <!-- Выдвижная корзина и оформление заказа -->
+    <div id="cartDrawer" class="drawer hidden">
+      <div class="drawer-backdrop" data-close="cartDrawer"></div>
+      <div class="drawer-panel">
+        <div class="drawer-head">
+          <h3 data-i18n="drawer_title">Ваше замовлення</h3>
+          <button class="modal-close" data-close="cartDrawer">✕</button>
+        </div>
+
+        <div id="cartItems" class="cart-items"></div>
+
+        <form id="checkoutForm" class="checkout-form hidden">
+          <div class="cart-total-row">
+            <span data-i18n="cart_total_label">Разом до сплати:</span>
+            <strong id="cartTotal">0 грн</strong>
+          </div>
+
+          <h4 data-i18n="cust_data_title">Дані отримувача</h4>
+          <input
+            type="text"
+            id="custName"
+            data-i18n-placeholder="cust_name_ph"
+            placeholder="Ім'я та Прізвище *"
+            required
+          />
+          <input
+            type="tel"
+            id="custPhone"
+            data-i18n-placeholder="cust_phone_ph"
+            placeholder="Телефон (+380...) *"
+            required
+          />
+          <input
+            type="text"
+            id="custCity"
+            data-i18n-placeholder="cust_city_ph"
+            placeholder="Місто та відділення Нової Пошти *"
+            required
+          />
+          <input
+            type="text"
+            id="custComment"
+            data-i18n-placeholder="cust_comment_ph"
+            placeholder="Коментар до замовлення (необов'язково)"
+          />
+
+          <h4 data-i18n="pay_method_title">Спосіб оплати</h4>
+          <div class="payment-options">
+            <label class="pay-option">
+              <input type="radio" name="payment" value="online" checked />
+              <span data-i18n="pay_online"
+                >💳 Онлайн-оплата карткою (Apple Pay / Google Pay)</span
+              >
+            </label>
+            <label class="pay-option">
+              <input type="radio" name="payment" value="iban" />
+              <span data-i18n="pay_iban"
+                >🏦 Оплата за реквізитами IBAN (офіційний ФОП)</span
+              >
+            </label>
+            <label class="pay-option">
+              <input type="radio" name="payment" value="cod" />
+              <span data-i18n="pay_cod">📦 Післяплата при отриманні</span>
+            </label>
+          </div>
+
+          <button
+            type="submit"
+            class="btn btn-primary btn-full"
+            id="submitOrderBtn"
+            data-i18n="submit_order"
+          >
+            Підтвердити замовлення
+          </button>
+        </form>
+
+        <div id="orderResult" class="order-result hidden"></div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "evcell-energy-store",
+  "version": "1.0.0",
+  "description": "Интернет-магазин аккумуляторов, инверторов и солнечных панелей",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "csv-parse": "^5.5.6",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  }
+}
