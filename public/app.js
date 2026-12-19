@@ -780,9 +780,17 @@ function renderCategoryTabs() {
 }
 
 // Загрузка товаров из Google Таблицы
+let isLoadingProducts = false;
+
 async function loadProducts(refresh = false) {
+  if (isLoadingProducts) return;
+  isLoadingProducts = true;
+
   const grid = document.getElementById('productsGrid');
-  grid.innerHTML = `<div class="loader">${t('loading_sheet')}</div>`;
+  if (grid && !allProducts.length) {
+    grid.innerHTML = `<div class="loader">${t('loading_sheet')}</div>`;
+  }
+
   try {
     const params = new URLSearchParams();
     params.set('lang', currentLang);
@@ -790,15 +798,46 @@ async function loadProducts(refresh = false) {
 
     const res = await fetch(`/api/products?${params.toString()}`);
     const data = await res.json();
-    if (!data.ok) throw new Error(data.error);
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || `HTTP ${res.status}`);
+    }
 
-    allProducts = data.products;
+    allProducts = Array.isArray(data.products) ? data.products : [];
     renderCategoryTabs();
+    renderSidebarFilters();
     renderProducts();
   } catch (err) {
-    grid.innerHTML = `<div class="loader">⚠️ ${err.message}</div>`;
+    if (grid) {
+      grid.innerHTML = `<div class="loader">⚠️ ${err.message}</div>`;
+    }
+  } finally {
+    isLoadingProducts = false;
   }
 }
+
+function resetAllFilters() {
+  activeCategory = 'all';
+  selectedVoltages = [];
+  selectedChemistries = [];
+  selectedPhases = [];
+  selectedBrands = [];
+
+  const searchEl = document.getElementById('searchInput');
+  const minEl = document.getElementById('minPrice');
+  const maxEl = document.getElementById('maxPrice');
+  const stockEl = document.getElementById('inStockOnly');
+
+  if (searchEl) searchEl.value = '';
+  if (minEl) minEl.value = '';
+  if (maxEl) maxEl.value = '';
+  if (stockEl) stockEl.checked = false;
+
+  renderCategoryTabs();
+  renderSidebarFilters();
+  renderProducts();
+}
+
+document.getElementById('resetFiltersBtn')?.addEventListener('click', resetAllFilters);
 
 function getCategoryIcon(cat) {
   if (cat.includes('Аккум')) return '🔋';
@@ -812,55 +851,68 @@ let selectedChemistries = [];
 let selectedPhases = [];
 let selectedBrands = [];
 
-function extractProductAttr(product, keys, fallbackRegex) {
+
+
+function findSpecValue(product, keys) {
   const specs = product.specs || {};
-  for (const [k, v] of Object.entries(specs)) {
-    const kl = k.toLowerCase();
-    if (keys.some(item => kl.includes(item)) && String(v).trim()) {
-      return String(v).trim();
+  for (const [key, val] of Object.entries(specs)) {
+    const k = String(key).toLowerCase().trim();
+    const v = String(val ?? '').trim();
+    if (!v) continue;
+    if (keys.includes(k) || keys.some((item) => k.includes(item))) {
+      return v;
     }
-  }
-  if (fallbackRegex) {
-    const hay = `${product.title} ${product.description || ''}`;
-    const m = hay.match(fallbackRegex);
-    if (m) return m[0].trim();
   }
   return '';
 }
 
 function getProductVoltage(p) {
-  const raw = extractProductAttr(
-    p,
-    ['voltage', 'напряж', 'напруг', 'вольт', 'вольтаж'],
-    /\b(12|24|48)\s*(?:v|в)\b/i
-  );
-  const numMatch = raw.match(/\b(12|24|48)\b/);
-  return numMatch ? `${numMatch[1]}V` : raw;
+  const raw = findSpecValue(p, ['напруга', 'напряжение', 'voltage', 'вольт']);
+  const text = raw || `${p.title || ''} ${p.description || ''}`;
+
+  const match = text.match(/(\d+(?:[.,]\d+)?)/);
+  if (!match) return '';
+
+  const num = parseFloat(match[1].replace(',', '.'));
+  if (Number.isNaN(num)) return '';
+
+  if (Math.abs(num - 12.8) < 0.6 || num === 12) return '12V';
+  if (Math.abs(num - 25.6) < 0.8 || num === 24) return '24V';
+  if (Math.abs(num - 51.2) < 1.5 || num === 48) return '48V';
+  return `${Math.round(num)}V`;
 }
 
 function getProductChemistry(p) {
-  return extractProductAttr(
-    p,
-    ['chemistry', 'химия', 'хімія', 'тип акб', 'аккумулятор'],
-    /\b(LiFePO4|LFP|AGM|GEL|Li-ion)\b/i
-  );
-}
+  const raw = findSpecValue(p, ['хімія', 'химия', 'chemistry', 'тип акб']);
+  const text = raw || `${p.title || ''} ${p.description || ''}`;
 
-function getProductPhase(p) {
-  const raw = extractProductAttr(
-    p,
-    ['phase', 'фаз', 'фазност'],
-    /\b(1|3)\s*(?:фаз|phase)/i
-  );
-  if (!raw) return '';
-  if (raw.includes('3')) return currentLang === 'en' ? '3 phase' : (currentLang === 'ru' ? '3 фазы' : '3 фази');
-  if (raw.includes('1')) return currentLang === 'en' ? '1 phase' : (currentLang === 'ru' ? '1 фаза' : '1 фаза');
+  const match = text.match(/\b(lifepo4|lfp|agm|gel|li-ion|lithium)\b/i);
+  if (match) {
+    const m = match[1].toLowerCase();
+    if (m === 'lfp' || m === 'lifepo4' || m === 'lithium') return 'LiFePO4';
+    if (m === 'li-ion') return 'Li-ion';
+    return m.toUpperCase();
+  }
   return raw;
 }
 
-function getProductBrand(p) {
-  return extractProductAttr(p, ['brand', 'бренд', 'виробник', 'производитель'], null);
+function getProductPhase(p) {
+  const raw = findSpecValue(p, ['фази', 'фазы', 'фазність', 'фазность', 'phase']);
+  const text = raw || `${p.title || ''} ${p.description || ''}`;
+
+  if (/\b3\b/.test(text) || /3\s*(?:ф|фаз|phase)/i.test(text)) {
+    return currentLang === 'en' ? '3 phase' : currentLang === 'ru' ? '3 фазы' : '3 фази';
+  }
+  if (/\b1\b/.test(text) || /1\s*(?:ф|фаз|phase)/i.test(text)) {
+    return currentLang === 'en' ? '1 phase' : currentLang === 'ru' ? '1 фаза' : '1 фаза';
+  }
+  return '';
 }
+
+function getProductBrand(p) {
+  return findSpecValue(p, ['бренд', 'brand', 'виробник', 'производитель']);
+}
+
 
 function renderSidebarFilters() {
   // Напряжение (чипсы)
