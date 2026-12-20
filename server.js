@@ -477,3 +477,13 @@ app.post('/api/order/confirm-demo-payment', async (req, res) => {
 app.listen(PORT, () => {
   console.log(`🚀 Сервер запущен на http://localhost:${PORT}`);
 });
+
+app.post('/api/calc-lead', async (req, res) => {
+  const { objectType, power, autonomy, contact, lang } = req.body || {};
+  if (!contact) {
+    return res.status(400).json({ ok: false, error: 'Contact is required' });
+  }
+
+  console.log('[CALC_LEAD]', { objectType, power, autonomy, contact, lang });
+  return res.json({ ok: true });
+});

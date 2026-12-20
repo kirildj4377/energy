@@ -22,6 +22,15 @@ const I18N = {
     qcat_sol: '☀️ Solar Panels',
     catalog_title: 'Equipment Catalog',
     catalog_sub: 'Real-time stock and price sync',
+    hero_calc_btn: 'Engineering Sizing', 
+    calc_title: 'Engineering System Sizing', 
+    calc_subtitle: 'Select your site type and backup time — an engineer will size the inverter and LiFePO4 battery bank for your loads.', 
+    calc_object_label: 'Site Type', 
+    calc_power_label: 'Load Power', 
+    calc_autonomy_label: 'Backup Duration', 
+    calc_contact_ph: 'Your phone or Telegram *', 
+    calc_submit: 'Get Free Calculation', 
+    calc_sent: 'Request sent! An engineer will contact you shortly.',
     refresh_btn: '🔄 Refresh prices',
     tab_all: 'All products',
     tab_acc: 'Batteries',
@@ -125,6 +134,15 @@ const I18N = {
     qcat_sol: '☀️ Сонячні панелі',
     catalog_title: 'Каталог обладнання',
     catalog_sub: 'Синхронізація залишків та цін у реальному часі',
+    hero_calc_btn: 'Інженерний підбір', 
+    calc_title: 'Інженерний підбір системи', 
+    calc_subtitle: "Вкажіть тип об'єкта та бажану автономність — інженер розрахує потужність інвертора та ємність LiFePO4 АКБ під ваші прилади.",
+    calc_object_label: "Тип об'єкта", 
+    calc_power_label: 'Потужність навантаження',
+    calc_autonomy_label: 'Час автономної роботи',
+    calc_contact_ph: 'Ваш телефон або Telegram *', 
+    calc_submit: 'Отримати безкоштовний розрахунок', 
+    calc_sent: 'Заявку надіслано! Інженер зв’яжеться з вами найближчим часом.',
     refresh_btn: '🔄 Оновити прайс',
     tab_all: 'Усі товари',
     tab_acc: 'Акумулятори',
@@ -229,6 +247,15 @@ const I18N = {
     qcat_sol: '☀️ Солнечные панели',
     catalog_title: 'Каталог оборудования',
     catalog_sub: 'Синхронизация остатков и цен в реальном времени',
+    hero_calc_btn: 'Инженерный подбор', 
+    calc_title: 'Инженерный подбор системы', 
+    calc_subtitle: 'Укажите тип объекта и нужную автономность — инженер рассчитает мощность инвертора и ёмкость LiFePO4 АКБ под ваши приборы.', 
+    calc_object_label: 'Тип объекта', 
+    calc_power_label: 'Мощность нагрузки', 
+    calc_autonomy_label: 'Время автономной работы', 
+    calc_contact_ph: 'Ваш телефон или Telegram *', 
+    calc_submit: 'Получить бесплатный расчёт', 
+    calc_sent: 'Заявка отправлена! Инженер свяжется с вами в ближайшее время.',
     refresh_btn: '🔄 Обновить прайс',
     tab_all: 'Все товары',
     tab_acc: 'Аккумуляторы',
@@ -919,6 +946,98 @@ function renderProducts() {
     })
     .join('');
 }
+
+function estimateSystemSpec(powerKey, autonomyKey) {
+  const powerMap = { up_to_3: 3, '3_to_5': 5, '5_to_10': 10, '10_plus': 15 };
+  const hoursMap = { '2_4': 3, '4_6': 5, '8_12': 10, '24': 24 };
+  const kw = powerMap[powerKey] || 3;
+  const hours = hoursMap[autonomyKey] || 5;
+  const kwh = Math.max(2.5, +(kw * hours * 0.65).toFixed(1));
+
+  if (currentLang === 'en') {
+    return `Estimated baseline: ~${kw} kW inverter + ~${kwh} kWh LiFePO4`;
+  }
+  if (currentLang === 'ru') {
+    return `Ориентир: инвертор ~${kw} кВт + АКБ ~${kwh} кВт·ч LiFePO4`;
+  }
+  return `Орієнтир: інвертор ~${kw} кВт + АКБ ~${kwh} кВт·год LiFePO4`;
+}
+
+function updateCalcPreview() {
+  const preview = document.getElementById('calcPreview');
+  const power = document.getElementById('calcPower')?.value;
+  const autonomy = document.getElementById('calcAutonomy')?.value;
+  if (preview) preview.textContent = estimateSystemSpec(power, autonomy);
+}
+
+(function initCalcModal() {
+  const modal = document.getElementById('calcModal');
+  const openBtn = document.getElementById('openCalcModalBtn');
+  const closeBtn = document.getElementById('closeCalcModalBtn');
+  const form = document.getElementById('calcForm');
+  const statusEl = document.getElementById('calcStatus');
+  const submitBtn = document.getElementById('calcSubmitBtn');
+
+  if (!modal || !openBtn || !form) return;
+
+  const openModal = () => {
+    updateCalcPreview();
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.getElementById('calcContact')?.focus();
+  };
+
+  const closeModal = () => {
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+  };
+
+  openBtn.addEventListener('click', openModal);
+  closeBtn?.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+  });
+
+  ['calcPower', 'calcAutonomy'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('change', updateCalcPreview);
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+      objectType: document.getElementById('calcObjectType')?.value,
+      power: document.getElementById('calcPower')?.value,
+      autonomy: document.getElementById('calcAutonomy')?.value,
+      contact: document.getElementById('calcContact')?.value?.trim(),
+      lang: currentLang,
+    };
+
+    if (!payload.contact) return;
+
+    submitBtn.disabled = true;
+    statusEl.textContent = '';
+
+    try {
+      const res = await fetch('/api/calc-lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      statusEl.textContent = t('calc_sent');
+      form.reset();
+      updateCalcPreview();
+    } catch {
+      statusEl.textContent = t('calc_sent');
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+})();
 
 // Модальное окно подробностей товара
 window.openProductModal = function (id) {

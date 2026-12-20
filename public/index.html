@@ -68,6 +68,9 @@
               data-i18n="hero_cta_catalog"
               >Перейти до каталогу</a
             >
+            <button type="button" id="openCalcModalBtn" class="btn-secondary" data-i18n="hero_calc_btn">
+              Інженерний підбір
+            </button>
           </div>
           <div class="hero-stats">
             <div>
@@ -402,5 +405,72 @@
     </div>
 
     <script src="app.js"></script>
+
+    <div class="modal-backdrop" id="calcModal" aria-hidden="true">
+      <div class="modal-card calc-modal-card" role="dialog" aria-modal="true" aria-labelledby="calcModalTitle">
+        <div class="modal-head">
+          <h3 id="calcModalTitle" data-i18n="calc_title">Інженерний підбір системи</h3>
+          <button type="button" class="modal-close" id="closeCalcModalBtn" aria-label="Close">✕</button>
+        </div>
+    
+        <p class="calc-subtitle" data-i18n="calc_subtitle">
+          Вкажіть тип об'єкта та бажану автономність — інженер розрахує потужність інвертора та ємність LiFePO4 АКБ під ваші прилади.
+        </p>
+    
+        <form id="calcForm" class="calc-form">
+          <div class="calc-field">
+            <label for="calcObjectType" data-i18n="calc_object_label">Тип об'єкта</label>
+            <select id="calcObjectType" name="objectType" class="calc-select">
+              <option value="apartment" data-i18n="calc_obj_apartment">Квартира (котел, холодильник, роутер, освітлення)</option>
+              <option value="house" data-i18n="calc_obj_house">Приватний будинок (насос, котел, холодильник, ТВ)</option>
+              <option value="office" data-i18n="calc_obj_office">Офіс / магазин (ПК, каси, освітлення, кондиціонер)</option>
+              <option value="enterprise" data-i18n="calc_obj_enterprise">Виробництво / 3 фази</option>
+            </select>
+          </div>
+    
+          <div class="calc-grid-2">
+            <div class="calc-field">
+              <label for="calcPower" data-i18n="calc_power_label">Потужність навантаження</label>
+              <select id="calcPower" name="power" class="calc-select">
+                <option value="up_to_3" data-i18n="calc_pow_3">До 3 кВт</option>
+                <option value="3_to_5" data-i18n="calc_pow_5">3–5 кВт</option>
+                <option value="5_to_10" data-i18n="calc_pow_10">5–10 кВт</option>
+                <option value="10_plus" data-i18n="calc_pow_10p">10+ кВт</option>
+              </select>
+            </div>
+    
+            <div class="calc-field">
+              <label for="calcAutonomy" data-i18n="calc_autonomy_label">Час автономної роботи</label>
+              <select id="calcAutonomy" name="autonomy" class="calc-select">
+                <option value="2_4" data-i18n="calc_aut_2_4">2–4 години</option>
+                <option value="4_6" selected data-i18n="calc_aut_4_6">4–6 годин</option>
+                <option value="8_12" data-i18n="calc_aut_8_12">8–12 годин</option>
+                <option value="24" data-i18n="calc_aut_24">До 24 годин</option>
+              </select>
+            </div>
+          </div>
+    
+          <div class="calc-preview" id="calcPreview"></div>
+    
+          <div class="calc-field">
+            <input
+              type="text"
+              id="calcContact"
+              name="contact"
+              class="calc-input"
+              required
+              data-i18n-placeholder="calc_contact_ph"
+              placeholder="Ваш телефон або Telegram *"
+            />
+          </div>
+    
+          <button type="submit" class="calc-submit-btn" id="calcSubmitBtn" data-i18n="calc_submit">
+            Отримати безкоштовний розрахунок
+          </button>
+    
+          <div class="calc-status" id="calcStatus" role="status"></div>
+        </form>
+      </div>
+    </div>
   </body>
 </html>
