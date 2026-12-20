@@ -1,13 +1,12 @@
 const I18N = {
   en: {
     nav_catalog: 'Catalog',
-    nav_blog: 'Blog & Tips',
     nav_official: 'Official FOP',
     cart_btn: 'Cart',
     hero_pill: '🇺🇦 Official FOP Sales • Warranty • Delivery across Ukraine',
     hero_title: 'Autonomous power supply for home and business',
     hero_desc:
-      'Certified <b>LiFePO4</b> batteries, hybrid inverters and solar panels. Live stock and prices straight from the warehouse, online card payment or IBAN transfer.',
+      'Certified <b>LiFePO4</b> batteries, hybrid inverters. Live stock and prices straight from the warehouse, online card payment or IBAN transfer.',
     hero_cta_catalog: 'Go to catalog',
     hero_cta_blog: 'How to choose a system?',
     stat_cycles: 'LiFePO4 cycles',
@@ -105,13 +104,12 @@ const I18N = {
 
   uk: {
     nav_catalog: 'Каталог',
-    nav_blog: 'Блог та поради',
     nav_official: 'Офіційний ФОП',
     cart_btn: 'Кошик',
     hero_pill: '🇺🇦 Офіційний продаж від ФОП • Гарантія • Доставка по Україні',
     hero_title: 'Автономне енергопостачання для дому та бізнесу',
     hero_desc:
-      'Сертифіковані акумулятори <b>LiFePO4</b>, гібридні інвертори та сонячні панелі. Актуальна наявність і ціни напряму зі складу, онлайн-оплата карткою або за IBAN.',
+      'Сертифіковані акумулятори <b>LiFePO4</b>, гібридні інвертори. Актуальна наявність і ціни напряму зі складу, онлайн-оплата карткою або за IBAN.',
     hero_cta_catalog: 'Перейти до каталогу',
     hero_cta_blog: 'Як підібрати систему?',
     stat_cycles: 'циклів LiFePO4',
@@ -210,13 +208,12 @@ const I18N = {
   },
   ru: {
     nav_catalog: 'Каталог',
-    nav_blog: 'Блог и советы',
     nav_official: 'Официальный ФОП',
     cart_btn: 'Корзина',
     hero_pill: '🇺🇦 Официальная продажа от ФОП • Гарантия • Доставка по Украине',
     hero_title: 'Автономное энергоснабжение для дома и бизнеса',
     hero_desc:
-      'Сертифицированные аккумуляторы <b>LiFePO4</b>, гибридные инверторы и солнечные панели. Актуальное наличие и цены напрямую со склада, онлайн-оплата картой или по IBAN.',
+      'Сертифицированные аккумуляторы <b>LiFePO4</b>, гибридные инверторы. Актуальное наличие и цены напрямую со склада, онлайн-оплата картой или по IBAN.',
     hero_cta_catalog: 'Перейти в каталог',
     hero_cta_blog: 'Как подобрать систему?',
     stat_cycles: 'циклов LiFePO4',
