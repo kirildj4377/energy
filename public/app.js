@@ -1039,6 +1039,26 @@ function updateCalcPreview() {
   });
 })();
 
+document.addEventListener('click', (e) => {
+  const openBtn = e.target.closest('#openCalcModalBtn');
+  const modal = document.getElementById('calcModal');
+  if (openBtn && modal) {
+    e.preventDefault();
+    if (typeof updateCalcPreview === 'function') updateCalcPreview();
+    modal.classList.add('is-open');
+    modal.style.display = 'flex';
+    modal.setAttribute('aria-hidden', 'false');
+    document.getElementById('calcContact')?.focus();
+    return;
+  }
+
+  if (modal && (e.target.closest('#closeCalcModalBtn') || e.target === modal)) {
+    modal.classList.remove('is-open');
+    modal.style.display = '';
+    modal.setAttribute('aria-hidden', 'true');
+  }
+});
+
 // Модальное окно подробностей товара
 window.openProductModal = function (id) {
   const p = allProducts.find((item) => item.id === id);
