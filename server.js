@@ -478,6 +478,8 @@ app.listen(PORT, () => {
   console.log(`🚀 Сервер запущен на http://localhost:${PORT}`);
 });
 
+
+
 app.post('/api/calc-lead', async (req, res) => {
   const { objectType, power, autonomy, contact, lang } = req.body || {};
   if (!contact) {
@@ -487,11 +489,12 @@ app.post('/api/calc-lead', async (req, res) => {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chatId) {
+    console.error('[CALC_LEAD] Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID');
     return res.status(500).json({ ok: false, error: 'Telegram env vars are missing' });
   }
 
   const text = [
-    '🛠 *Инженерный подбор системы*',
+    '🛠 Инженерный подбор системы',
     `• Объект: ${objectType || '-'}`,
     `• Мощность: ${power || '-'}`,
     `• Автономность: ${autonomy || '-'}`,
@@ -506,17 +509,21 @@ app.post('/api/calc-lead', async (req, res) => {
       body: JSON.stringify({
         chat_id: chatId,
         text,
-        parse_mode: 'Markdown',
       }),
     });
-    const tgData = await tgRes.json();
 
+    const tgData = await tgRes.json().catch(() => ({}));
     if (!tgRes.ok || !tgData.ok) {
-      return res.status(502).json({ ok: false, error: tgData.description || 'Telegram API error' });
+      console.error('[CALC_LEAD] Telegram error:', tgData);
+      return res.status(502).json({
+        ok: false,
+        error: tgData.description || `Telegram HTTP ${tgRes.status}`,
+      });
     }
 
     return res.json({ ok: true });
   } catch (err) {
-    return res.status(500).json({ ok: false, error: err.message || 'Send failed' });
+    console.error('[CALC_LEAD] Fetch failed:', err);
+    return res.status(500).json({ ok: false, error: err.message || 'Telegram request failed' });
   }
 });

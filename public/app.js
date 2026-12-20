@@ -970,7 +970,7 @@ function updateCalcPreview() {
   if (preview) preview.textContent = estimateSystemSpec(power, autonomy);
 }
 
-(function initCalcModal() {
+function initCalcModal() {
   const modal = document.getElementById('calcModal');
   const openBtn = document.getElementById('openCalcModalBtn');
   const closeBtn = document.getElementById('closeCalcModalBtn');
@@ -981,7 +981,7 @@ function updateCalcPreview() {
   if (!modal || !openBtn || !form) return;
 
   const openModal = () => {
-    updateCalcPreview();
+    if (typeof updateCalcPreview === 'function') updateCalcPreview();
     modal.classList.add('is-open');
     modal.setAttribute('aria-hidden', 'false');
     document.getElementById('calcContact')?.focus();
@@ -1002,23 +1002,34 @@ function updateCalcPreview() {
   });
 
   ['calcPower', 'calcAutonomy'].forEach((id) => {
-    document.getElementById(id)?.addEventListener('change', updateCalcPreview);
+    document.getElementById(id)?.addEventListener('change', () => {
+      if (typeof updateCalcPreview === 'function') updateCalcPreview();
+    });
   });
+
+  if (form.dataset.calcBound) return;
+  form.dataset.calcBound = '1';
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+
+    const contactInput = document.getElementById('calcContact');
     const payload = {
-      objectType: document.getElementById('calcObjectType')?.value,
-      power: document.getElementById('calcPower')?.value,
-      autonomy: document.getElementById('calcAutonomy')?.value,
-      contact: document.getElementById('calcContact')?.value?.trim(),
-      lang: currentLang,
+      objectType: document.getElementById('calcObjectType')?.value || '',
+      power: document.getElementById('calcPower')?.value || '',
+      autonomy: document.getElementById('calcAutonomy')?.value || '',
+      contact: contactInput?.value.trim() || '',
+      lang: typeof currentLang !== 'undefined' ? currentLang : 'uk',
     };
 
-    if (!payload.contact) return;
+    if (!payload.contact) {
+      contactInput?.focus();
+      if (statusEl) statusEl.textContent = 'Вкажіть телефон або Telegram';
+      return;
+    }
 
-    submitBtn.disabled = true;
-    statusEl.textContent = '';
+    if (submitBtn) submitBtn.disabled = true;
+    if (statusEl) statusEl.textContent = 'Надсилаємо...';
 
     try {
       const res = await fetch('/api/calc-lead', {
@@ -1026,18 +1037,34 @@ function updateCalcPreview() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json().catch(() => ({}));
 
-      statusEl.textContent = t('calc_sent');
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+
+      if (statusEl) {
+        statusEl.textContent =
+          typeof t === 'function'
+            ? t('calc_sent')
+            : 'Заявку надіслано! Інженер зв’яжеться з вами.';
+      }
       form.reset();
-      updateCalcPreview();
-    } catch {
-      statusEl.textContent = t('calc_sent');
+      if (typeof updateCalcPreview === 'function') updateCalcPreview();
+    } catch (err) {
+      console.error('[CALC_LEAD_ERROR]', err);
+      if (statusEl) statusEl.textContent = `Помилка: ${err.message}`;
     } finally {
-      submitBtn.disabled = false;
+      if (submitBtn) submitBtn.disabled = false;
     }
   });
-})();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initCalcModal);
+} else {
+  initCalcModal();
+}
 
 document.addEventListener('click', (e) => {
   const openBtn = e.target.closest('#openCalcModalBtn');
