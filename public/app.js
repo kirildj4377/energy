@@ -507,7 +507,6 @@ function applyLanguage() {
   });
 
   renderCompanyInfo();
-  renderBlog();
   updateCartUI();
   loadProducts();
 }
