@@ -38,6 +38,9 @@
           >
             ☀️
           </button>
+          <button type="button" id="openCompareModalBtn" class="header-icon-btn" title="Порівняння">
+            ⚖️ <span id="compareCountBadge" class="compare-badge">0</span>
+          </button>
           <button id="cartBtn" class="cart-btn">
             🛒 <span data-i18n="cart_btn">Кошик</span>
             <span id="cartCount" class="badge">0</span>
@@ -466,5 +469,24 @@
         </form>
       </div>
     </div>
+
+    <div class="modal-backdrop" id="compareModal" aria-hidden="true">
+      <div class="modal-card compare-modal-card" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle">
+        <div class="modal-head compare-head">
+          <h3 id="compareModalTitle" data-i18n="compare_title">Порівняння технічних характеристик</h3>
+          <div class="compare-head-actions">
+            <button type="button" class="compare-clear-btn" id="clearCompareBtn" data-i18n="compare_clear">
+              Очистити список
+            </button>
+            <button type="button" class="modal-close" id="closeCompareModalBtn" aria-label="Close">✕</button>
+          </div>
+        </div>
+    
+        <div class="compare-body" id="compareBody">
+          <!-- Сюда JS отрендерит либо пустое состояние, либо таблицу -->
+        </div>
+      </div>
+    </div>
+    
   </body>
 </html>

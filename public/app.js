@@ -912,6 +912,9 @@ function renderProducts() {
     .map((p) => {
       const stockText =
         p.stockLabel || (p.inStock ? t('in_stock') : t('out_of_stock'));
+      const isCompared = (window.compareIds || compareIds || []).includes(
+        String(p.id)
+      );
       return `
       <article class="product-card">
         <div class="product-img" onclick="openProductModal('${
@@ -934,17 +937,187 @@ function renderProducts() {
           <p class="product-desc">${p.description || t('default_desc')}</p>
           <div class="product-footer">
             <div class="price">${p.price.toLocaleString('uk-UA')} грн</div>
-            <button class="btn btn-primary btn-sm" onclick="addToCart('${
-              p.id
-            }')">
-              ${t('add_to_cart')}
-            </button>
+            <div class="product-actions">
+              <button
+                type="button"
+                class="compare-btn ${isCompared ? 'is-active' : ''}"
+                data-compare-id="${p.id}"
+                title="Додати до порівняння"
+              >
+                ⚖️
+              </button>
+              <button class="btn btn-primary btn-sm" onclick="addToCart('${
+                p.id
+              }')">
+                ${t('add_to_cart')}
+              </button>
+            </div>
           </div>
         </div>
       </article>
     `;
     })
     .join('');
+}
+
+const COMPARE_KEY = 'evcell_compare_ids';
+const MAX_COMPARE_ITEMS = 4;
+
+let compareIds = [];
+try {
+  compareIds = JSON.parse(localStorage.getItem(COMPARE_KEY) || '[]').map(String);
+} catch {
+  compareIds = [];
+}
+
+function saveCompareIds() {
+  localStorage.setItem(COMPARE_KEY, JSON.stringify(compareIds));
+  const badge = document.getElementById('compareCountBadge');
+  if (badge) badge.textContent = String(compareIds.length);
+  document.querySelectorAll('[data-compare-id]').forEach((btn) => {
+    btn.classList.toggle('is-active', compareIds.includes(String(btn.dataset.compareId)));
+  });
+}
+
+function toggleCompareItem(productId) {
+  const id = String(productId);
+  if (compareIds.includes(id)) {
+    compareIds = compareIds.filter((item) => item !== id);
+  } else {
+    if (compareIds.length >= MAX_COMPARE_ITEMS) {
+      alert(`Можна порівняти максимум ${MAX_COMPARE_ITEMS} товари одночасно.`);
+      return;
+    }
+    compareIds.push(id);
+  }
+  saveCompareIds();
+  renderCompareModal();
+}
+
+function getAllCatalogProducts() {
+  // Подставьте ваш массив товаров из app.js, если он называется иначе (например, allProducts / products)
+  if (typeof allProducts !== 'undefined' && Array.isArray(allProducts)) return allProducts;
+  if (typeof products !== 'undefined' && Array.isArray(products)) return products;
+  return [];
+}
+
+function renderCompareModal() {
+  const body = document.getElementById('compareBody');
+  const clearBtn = document.getElementById('clearCompareBtn');
+  if (!body) return;
+
+  const list = getAllCatalogProducts();
+  const items = compareIds
+    .map((id) => list.find((p) => String(p.id) === id))
+    .filter(Boolean);
+
+  if (clearBtn) clearBtn.style.visibility = items.length ? 'visible' : 'hidden';
+
+  if (!items.length) {
+    body.innerHTML = `<div class="compare-empty">Натисніть іконку ⚖️ на картках товарів, щоб порівняти їх параметри.</div>`;
+    return;
+  }
+
+  const rows = [
+    { label: 'Ціна', get: (p) => (p.price ? `${p.price} грн` : '—') },
+    { label: 'Категорія', get: (p) => p.category || '—' },
+    { label: 'Напруга / Система', get: (p) => p.voltage || p.attrs?.voltage || '—' },
+    { label: 'Ємність / Потужність', get: (p) => p.capacity || p.power || p.attrs?.capacity || '—' },
+    { label: 'Тип / Технологія', get: (p) => p.type || p.attrs?.type || '—' },
+    { label: 'Наявність', get: (p) => (p.inStock === false ? 'Під замовлення' : 'В наявності') },
+  ];
+
+  const headCols = items
+    .map(
+      (p) => `
+      <th>
+        <div class="compare-product-head">
+          <span>${p.name || p.title || 'Товар'}</span>
+          <button type="button" class="compare-remove-btn" data-compare-remove="${p.id}">Прибрати</button>
+        </div>
+      </th>`
+    )
+    .join('');
+
+  const bodyRows = rows
+    .map(
+      (row) => `
+      <tr>
+        <th>${row.label}</th>
+        ${items.map((p) => `<td>${row.get(p)}</td>`).join('')}
+      </tr>`
+    )
+    .join('');
+
+  body.innerHTML = `
+    <div class="compare-table-wrap">
+      <table class="compare-table">
+        <thead>
+          <tr><th>Характеристика</th>${headCols}</tr>
+        </thead>
+        <tbody>${bodyRows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function initCompareModal() {
+  const modal = document.getElementById('compareModal');
+  const openBtn = document.getElementById('openCompareModalBtn');
+  const closeBtn = document.getElementById('closeCompareModalBtn');
+  const clearBtn = document.getElementById('clearCompareBtn');
+
+  if (!modal) return;
+
+  const openModal = () => {
+    renderCompareModal();
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+  };
+
+  const closeModal = () => {
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+  };
+
+  openBtn?.addEventListener('click', openModal);
+  closeBtn?.addEventListener('click', closeModal);
+  clearBtn?.addEventListener('click', () => {
+    compareIds = [];
+    saveCompareIds();
+    renderCompareModal();
+  });
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  document.addEventListener('click', (e) => {
+    const toggleBtn = e.target.closest('[data-compare-id]');
+    if (toggleBtn) {
+      e.preventDefault();
+      toggleCompareItem(toggleBtn.dataset.compareId);
+      return;
+    }
+
+    const removeBtn = e.target.closest('[data-compare-remove]');
+    if (removeBtn) {
+      toggleCompareItem(removeBtn.dataset.compareRemove);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+  });
+
+  saveCompareIds();
+  renderCompareModal();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initCompareModal);
+} else {
+  initCompareModal();
 }
 
 function estimateSystemSpec(powerKey, autonomyKey) {
@@ -1185,40 +1358,6 @@ window.setModalPhoto = function (url, btnEl) {
 };
 
 // Модальное окно подробностей товара
-
-// Блог
-function renderBlog() {
-  const grid = document.getElementById('blogGrid');
-  const posts = BLOG_POSTS[currentLang] || BLOG_POSTS.uk;
-  grid.innerHTML = posts
-    .map(
-      (post) => `
-    <article class="blog-card">
-      <div class="blog-tag">${post.tag} • ${post.readTime}</div>
-      <h3>${post.title}</h3>
-      <p class="muted">${post.excerpt}</p>
-      <button class="btn btn-outline btn-sm" style="margin-top:auto;align-self:flex-start" onclick="openBlogModal('${
-        post.id
-      }')">
-        ${t('read_more')}
-      </button>
-    </article>
-  `
-    )
-    .join('');
-}
-
-window.openBlogModal = function (id) {
-  const posts = BLOG_POSTS[currentLang] || BLOG_POSTS.uk;
-  const post = posts.find((b) => b.id === id);
-  if (!post) return;
-  document.getElementById('blogModalBody').innerHTML = `
-    <div class="blog-tag" style="margin-bottom:8px">${post.tag} • ${post.readTime}</div>
-    <h2 style="margin-bottom:16px">${post.title}</h2>
-    <div style="display:flex;flex-direction:column;gap:12px">${post.content}</div>
-  `;
-  document.getElementById('blogModal').classList.remove('hidden');
-};
 
 // Корзина
 function saveCart() {
